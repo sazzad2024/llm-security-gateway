@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  backend:
+    build: 
+      context: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - GROQ_API_KEY=${GROQ_API_KEY}
+    env_file:
+      - .env
+    networks:
+      - gateway_net
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    networks:
+      - gateway_net
+
+  testing:
+    build:
+      context: ./testing
+    volumes:
+      - ./testing:/app
+    environment:
+      - GATEWAY_URL=http://backend:8000
+    networks:
+      - gateway_net
+    profiles:
+      - testing
+
+networks:
+  gateway_net:
+    driver: bridge
